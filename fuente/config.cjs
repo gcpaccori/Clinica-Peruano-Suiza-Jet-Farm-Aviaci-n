@@ -5,4 +5,6 @@ module.exports = {
   correo: '',
   telefono: '',
   domicilio: '',
+  // En false los buscadores no muestran el sitio. Cambiar a true al lanzarlo.
+  publicado: false,
 };

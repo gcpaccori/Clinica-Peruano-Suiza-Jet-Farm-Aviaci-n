@@ -1,13 +1,13 @@
 # JETFAR Aviation
 
-Sitio institucional de JETFAR E.I.R.L. (ambulancia aérea y vuelos chárter con operadores contratados), en español e inglés. Es un prototipo para revisión: no procesa pagos, pedidos ni reservas, no recibe datos personales y no se indexa en buscadores. No incluir datos personales ni documentos internos en este repositorio público.
+Sitio institucional de JETFAR E.I.R.L. (traslado aeromédico de cama a cama y vuelos chárter), en español e inglés. Es un prototipo para revisión: no procesa pagos, pedidos ni reservas, no recibe datos personales y no se indexa en buscadores. No incluir datos personales ni documentos internos en este repositorio público.
 
 ## Páginas
 
 | Español | Inglés | Contenido |
 |---|---|---|
 | `index.html` | `en.html` | Planificador con mapa, servicios, proceso y preguntas |
-| `ambulancia-aerea.html` | `ambulancia-aerea-en.html` | Traslados médicos |
+| `traslado-aeromedico.html` | `traslado-aeromedico-en.html` | Traslado de cama a cama |
 | `vuelos-charter.html` | `vuelos-charter-en.html` | Vuelos privados y aeropuertos de altura |
 | `cotizar.html` | `cotizar-en.html` | Solicitud completa y hoja para copiar o imprimir |
 | `legal.html` | `legal-en.html` | Normativa, privacidad, cookies, términos y créditos |
@@ -28,6 +28,17 @@ Para verlo: `python3 -m http.server` en la raíz y abrir `http://localhost:8000/
 ## Pendiente de la empresa
 
 `fuente/config.cjs` tiene vacíos el WhatsApp, el correo, el teléfono y el domicilio. Al llenarlos y volver a generar, aparecen los datos de contacto y los botones para enviar la solicitud. Los requisitos para habilitar el Libro de Reclamaciones están en [CUMPLIMIENTO-PE.md](CUMPLIMIENTO-PE.md).
+
+Para que el sitio aparezca en Google, cambia `publicado` a `true` en el mismo archivo.
+
+También faltan las fotos propias y el logo, que prepara marketing.
+
+## Requerimientos de las reuniones
+
+- El servicio se llama «traslado aeromédico, de cama a cama». No usar «ambulancia aérea» en ninguna parte (56, 13:03 a 13:34).
+- No explicar la modalidad de contratación de los aviones (56, 12:31). Solo se menciona en los términos de uso.
+- El sitio cotiza; no reserva vuelos en línea (55, 19:21).
+- Colores claros y alegres (56, 14:09 a 14:38).
 
 ## Datos
 

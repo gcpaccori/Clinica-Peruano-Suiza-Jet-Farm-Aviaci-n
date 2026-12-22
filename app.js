@@ -9,9 +9,9 @@ menu.addEventListener("click",()=>setMenu(menu.getAttribute("aria-expanded")!=="
 nav.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){setMenu(false);menu.focus()}});
 
-/* Fotografías: si la fuente principal falla se prueba la alterna y luego queda la ilustración */
+/* Si una fotografía no carga, queda la ilustración */
 $$(".photo img").forEach(img=>{
- const fail=()=>{const alt=img.dataset.alterna;if(alt){delete img.dataset.alterna;img.src=alt}else img.closest(".photo").classList.add("sin-foto")};
+ const fail=()=>img.closest(".photo").classList.add("sin-foto");
  img.addEventListener("error",fail);if(img.complete&&!img.naturalWidth)fail();
 });
 
@@ -86,15 +86,13 @@ form.addEventListener("submit",e=>{
  const {a,b,km}=route(),text=s=>s.options[s.selectedIndex].text;
  const place=(ap,k)=>ap?`${ap.n} (${ap.c})`:f[k].value.trim();
  const date=v=>v?v.split("-").reverse().join("/"):t("Por definir","To be defined");
- const amb=f.servicio.value==="ambulancia",ida=f.tramo.value==="ida";
- const rows=[[t("Servicio","Service"),amb?t("Ambulancia aérea","Air ambulance"):t("Vuelo chárter","Charter flight")],
+ const amb=f.servicio.value==="aeromedico",ida=f.tramo.value==="ida";
+ const rows=[[t("Servicio","Service"),amb?t("Traslado aeromédico, de cama a cama","Aeromedical transfer, bed to bed"):t("Vuelo chárter","Charter flight")],
   [t("Origen","Origin"),place(a,"origenOtro")],[t("Destino","Destination"),place(b,"destinoOtro")],
   [t("Trayecto","Trip"),ida?t("Solo ida","One way"):t("Ida y vuelta","Round trip")],
   [t("Salida","Departure"),date(f.fecha.value)+(f.fecha.value?" · "+text(f.margen).toLowerCase():"")]];
  if(!ida)rows.push([t("Regreso","Return"),date(f.regreso.value)]);
- if(amb){rows.push([t("Acompañantes","Companions"),f.acompanantes.value]);
-  const g=[f.tierraOrigen.checked&&t("en origen","at origin"),f.tierraDestino.checked&&t("en destino","at destination")].filter(Boolean);
-  rows.push([t("Ambulancia terrestre","Ground ambulance"),g.length?g.join(t(" y "," and ")):t("No solicitada","Not requested")]);
+ if(amb){rows.splice(2,0,[t("Recojo","Collection"),text(f.recojo)]);rows.splice(4,0,[t("Entrega","Handover"),text(f.entrega)]);rows.push([t("Acompañantes","Companions"),f.acompanantes.value]);
  }else rows.push([t("Pasajeros","Passengers"),f.pasajeros.value],[t("Equipaje","Luggage"),text(f.equipaje)]);
  if(km)rows.push([t("Distancia en línea recta","Straight-line distance"),num(km)+" km"],[t("Vuelo estimado por tramo","Estimated flight per leg"),`${dur(mins(km,700))} (jet) · ${dur(mins(km,450))} (${t("turbohélice","turboprop")})`]);
  const dl=$("dl",hoja);dl.replaceChildren(...rows.map(([k,v])=>{const d=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;d.append(dt,dd);return d}));
