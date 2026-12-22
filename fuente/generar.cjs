@@ -1,8 +1,11 @@
 // Genera las páginas estáticas en español e inglés. Uso: node fuente/generar.cjs
 const fs = require('fs'), path = require('path');
-const mapa = require('./mapa.json'), { sitio, publicado, datos, otros } = require('./config.cjs');
+const mapa = require('./mapa.json'), { sitio, publicado, datos } = require('./config.cjs');
 const raiz = path.join(__dirname, '..');
-const dato = k => datos[k].valor.trim();
+const dato = k => datos[k].trim();
+const rad = g => g * Math.PI / 180;
+// Misma fórmula que app.js
+const distancia = (a, b) => 12742 * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2));
 const RUC = '20616905245';
 
 const rutas = {
@@ -36,10 +39,6 @@ function pagina(clave, i) {
     const f = fotos[k];
     return `<figure class="photo">${jet}<img src="${f.src}" alt="${f.alt[i]}" ${prioridad ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><figcaption>${_('Imagen referencial', 'Reference image')}: ${ext(f.pag, f.autor)}, ${ext(f.licu, f.lic)}</figcaption></figure>`;
   };
-  const falta = publicado ? '—' : `<mark>${_('Por completar', 'To be completed')}</mark>`;
-  const enviar = (k, id, texto) => dato(k)
-    ? `<a class="btn" id="${id}" data-a="${dato(k)}"${k === 'whatsapp' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${texto}</a>`
-    : publicado ? '' : `<span class="btn pendiente">${texto} ${falta}</span>`;
   const lista = a => `<ul class="ticks">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
   const faq = a => a.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('');
   const cierre = (h, p, s) => `<section class="cierre"><div class="wrap"><div><h2>${h}</h2><p>${p}</p></div><a class="btn claro" href="${u('cotizar')}${s ? `?servicio=${s}` : ''}">${s === 'aeromedico' ? _('Cotizar un traslado', 'Request a transfer quote') : _('Cotizar un vuelo', 'Request a quote')}</a></div></section>`;
@@ -78,6 +77,11 @@ ${mapa.aeropuertos.map(a => {
     [_('En su nueva cama', 'At the new bedside'), _('Lo entregamos al personal que continuará su atención en el destino.', 'We hand the patient over to the staff continuing their care at the destination.')],
   ].map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`;
 
+  const cusco = mapa.aeropuertos.find(a => a.c === 'CUZ');
+  const rutasCusco = ['LIM', 'AQP', 'PEM', 'JUL', 'TCQ', 'IQT'].map(c => {
+    const b = mapa.aeropuertos.find(a => a.c === c), km = Math.round(distancia(cusco, b)), m = Math.round((km / 700 * 60 + 20) / 5) * 5;
+    return { ...b, km, t: m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')} min` : ''}` };
+  });
   const P = {
     inicio: () => ({
       titulo: _('Traslado aeromédico y vuelos chárter en el Perú', 'Aeromedical transfers and charter flights in Peru'),
@@ -87,6 +91,7 @@ ${mapa.aeropuertos.map(a => {
 <section class="servicios" id="servicios"><div class="wrap"><h2>${_('Dos servicios, dos formas de volar', 'Two services, two ways to fly')}</h2><div class="dos">
 <article>${foto('cabina')}<h3>${_('Traslado aeromédico de cama a cama', 'Bed-to-bed aeromedical transfer')}</h3><p>${_('De la cama donde está el paciente a la cama donde seguirá su atención, con equipo médico durante el viaje.', 'From the patient’s current bed to the bed where care continues, with a medical team throughout the journey.')}</p><a class="mas" href="${u('aeromedico')}">${_('Conoce el traslado de cama a cama', 'See how bed-to-bed transfer works')}</a></article>
 <article>${foto('jet')}<h3>${_('Vuelos chárter', 'Charter flights')}</h3><p>${_('Un vuelo privado para tu grupo, en la fecha y la ruta que elijas.', 'A private flight for your group, on the date and route you choose.')}</p><a class="mas" href="${u('charter')}">${_('Conoce los vuelos chárter', 'About charter flights')}</a></article></div></div></section>
+<section class="gris" id="rutas"><div class="wrap lado"><div><h2>${_('Desde Cusco a todo el Perú', 'From Cusco to all of Peru')}</h2><p class="lead">${_('Tiempo estimado de vuelo en jet ligero. Elige una ruta para cotizarla.', 'Estimated flight time in a light jet. Choose a route to request a quote.')}</p></div><ul class="rutas">${rutasCusco.map(d => `<li><a href="${u('cotizar')}?origen=CUZ&amp;destino=${d.c}"><strong>${d.n}</strong><span>${num(d.km)} km</span><span>${d.t}</span></a></li>`).join('')}</ul></div></section>
 ${proceso}
 <section id="preguntas"><div class="wrap lado"><h2>${_('Preguntas frecuentes', 'Frequently asked questions')}</h2><div>${faq([
         [_('¿Qué significa «de cama a cama»?', 'What does “bed to bed” mean?'), _('Que el traslado empieza en la cama donde está el paciente y termina en la cama del establecimiento que lo recibe. Incluye el tramo por tierra en ambas ciudades.', 'The transfer starts at the patient’s current bed and ends at the bed in the receiving facility. It includes the road journey in both cities.')],
@@ -127,8 +132,8 @@ ${od(true)}<div class="par"><label data-si="origen=OTRO" hidden>${_('Ciudad de o
 <div data-si="servicio=aeromedico" class="par"><label>${_('Recogemos al paciente en', 'Collect the patient from')}<select name="recojo">${lugares}</select></label><label>${_('Lo llevamos a', 'Take the patient to')}<select name="entrega">${lugares}</select></label><label>${_('Acompañantes', 'Companions')}<select name="acompanantes">${[0, 1, 2, 3, 4].map(n => `<option${n === 1 ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
 <div data-si="servicio=charter" hidden class="par"><label>${_('Pasajeros', 'Passengers')}<select name="pasajeros">${Array.from({ length: 30 }, (x, n) => `<option${n === 3 ? ' selected' : ''}>${n + 1}</option>`).join('')}<option>${_('Más de 30', 'More than 30')}</option></select></label><label>${_('Equipaje', 'Luggage')}<select name="equipaje"><option>${_('De mano', 'Cabin bags')}</option><option selected>${_('Una maleta por persona', 'One suitcase per person')}</option><option>${_('Carga voluminosa o especial', 'Bulky or special items')}</option></select></label></div>
 ${error}${lectura}<button class="btn">${_('Ver mi solicitud', 'View my request')}</button><p class="nota">${_('No escribas datos personales ni médicos. Nada de lo que elijas se guarda.', 'Do not enter personal or medical data. Nothing you choose is stored.')}</p></form></div>${mapaSvg}</div></section>
-<section id="hoja" class="hoja" tabindex="-1" aria-labelledby="hoja-t" hidden><div class="wrap"><div class="papel"><p id="es-ejemplo" class="alerta" hidden>${_('Ejemplo con datos ficticios. Cambia el formulario para preparar la tuya.', 'Sample with fictitious data. Change the form to prepare your own.')}</p><header><h2 id="hoja-t">${_('Solicitud de cotización', 'Quote request')}</h2><p>${_('Jet Farm Aviación', 'Jet Farm Aviation')} · RUC ${RUC}</p></header><dl></dl><p class="nota">${_('Esta hoja no es una reserva ni confirma disponibilidad.', 'This sheet is not a booking and does not confirm availability.')}</p></div>
-<div class="acciones">${enviar('whatsapp', 'enviar-wa', _('Enviar por WhatsApp', 'Send by WhatsApp'))}${enviar('correo', 'enviar-correo', _('Enviar por correo', 'Send by email'))}<button type="button" class="btn linea" id="copiar">${_('Copiar texto', 'Copy text')}</button><button type="button" class="btn linea" id="imprimir">${_('Imprimir o guardar PDF', 'Print or save PDF')}</button><span id="copiado" role="status"></span></div>${dato('whatsapp') || dato('correo') ? '' : `<p class="nota">${_('La recepción en línea todavía no está habilitada. Conserva esta hoja para entregarla cuando se publique el canal de contacto.', 'Online intake is not enabled yet. Keep this sheet until the contact channel is published.')}</p>`}</div></section>`,
+<section id="hoja" class="hoja" tabindex="-1" aria-labelledby="hoja-t" hidden><div class="wrap"><div class="papel"><p id="es-ejemplo" class="alerta" hidden>${_('Ejemplo con datos ficticios. Cambia el formulario para preparar la tuya.', 'Sample with fictitious data. Change the form to prepare your own.')}</p><header class="tramo"><div><h2 id="hoja-t">${_('Solicitud de cotización', 'Quote request')}</h2><p>${_('Jet Farm Aviación', 'Jet Farm Aviation')} · RUC ${RUC}</p></div><div class="codigos" aria-hidden="true"><p id="de"><b></b><span></span></p><svg viewBox="0 0 120 30"><path d="M4 26Q60 -10 116 26" /><circle cx="4" cy="26" r="3.5"/><circle cx="116" cy="26" r="3.5"/></svg><p id="a"><b></b><span></span></p></div></header><dl></dl><p class="nota">${_('Esta hoja no es una reserva ni confirma disponibilidad.', 'This sheet is not a booking and does not confirm availability.')}</p></div>
+<div class="acciones"><a class="btn" id="enviar-wa" data-a="${dato('whatsapp')}" href="https://wa.me/" target="_blank" rel="noopener noreferrer">${dato('whatsapp') ? _('Enviar por WhatsApp', 'Send by WhatsApp') : _('Compartir por WhatsApp', 'Share on WhatsApp')}</a><a class="btn linea" id="enviar-correo" data-a="${dato('correo')}" href="mailto:">${dato('correo') ? _('Enviar por correo', 'Send by email') : _('Compartir por correo', 'Share by email')}</a><button type="button" class="btn linea" id="copiar">${_('Copiar texto', 'Copy text')}</button><button type="button" class="btn linea" id="imprimir">${_('Imprimir o guardar PDF', 'Print or save PDF')}</button><span id="copiado" role="status"></span></div>${dato('whatsapp') || dato('correo') ? '' : `<p class="nota">${_('Por ahora la solicitud no llega sola a Jet Farm: compártela con tu contacto en la clínica.', 'For now the request does not reach Jet Farm automatically: share it with your contact at the clinic.')}</p>`}</div></section>`,
     }),
 
     legal: () => ({
@@ -155,7 +160,7 @@ ${error}${lectura}<button class="btn">${_('Ver mi solicitud', 'View my request')
         titulo: _('Libro de Reclamaciones', 'Complaints Book'),
         desc: _('Hoja de reclamación de Jet Farm Aviación.', 'Jet Farm Aviation complaint form.'),
         html: `<section class="simple"><div class="wrap"><h1>${_('Libro de Reclamaciones', 'Complaints Book')}</h1><p class="lead">${_('Así es la hoja de reclamación y así se atiende un reclamo o una queja.', 'This is the complaint form and how a claim or complaint is handled.')}</p><p class="alerta">${_('La recepción electrónica todavía no está habilitada. Esta página muestra el formato: no registra reclamos ni recibe datos personales.', 'Electronic intake is not enabled yet. This page shows the format: it does not register complaints or receive personal data.')}</p></div></section>
-<section class="libro"><div class="wrap"><div class="papel hr"><header><h2>${_('Hoja de reclamación', 'Complaint form')}</h2><p>Jet Farm E.I.R.L. · RUC ${RUC}<br>${_('Domicilio', 'Address')}: ${dato('domicilio') || falta}</p><p>${_('Número y fecha: se asignan al registrar', 'Number and date: assigned on registration')}</p></header>
+<section class="libro"><div class="wrap"><div class="papel hr"><header><h2>${_('Hoja de reclamación', 'Complaint form')}</h2><p>Jet Farm E.I.R.L. · RUC ${RUC}${dato('domicilio') ? `<br>${dato('domicilio')}` : ''}</p><p>${_('Número y fecha: se asignan al registrar', 'Number and date: assigned on registration')}</p></header>
 <h3>${_('1. Identificación del consumidor', '1. Consumer details')}</h3><div class="campos">${campo(_('Nombres y apellidos', 'Full name'), 'w2')}${campo(_('DNI, CE o pasaporte', 'ID or passport'))}${campo(_('Domicilio', 'Address'), 'w2')}${campo(_('Teléfono', 'Telephone'))}${campo(_('Correo electrónico', 'Email'), 'w2')}${campo(_('Madre, padre o representante, si es menor', 'Parent or representative, if a minor'))}</div>
 <h3>${_('2. Bien contratado', '2. Product or service')}</h3><div class="campos">${campo(_('Producto o servicio', 'Product or service'))}${campo(_('Monto reclamado', 'Amount claimed'))}${campo(_('Descripción', 'Description'))}</div>
 <h3>${_('3. Detalle y pedido', '3. Details and request')}</h3><div class="campos">${campo(_('Reclamo o queja', 'Claim or complaint'))}${campo(_('Detalle', 'Details'), 'w2 alto')}${campo(_('Pedido del consumidor', 'Consumer’s request'), 'w3 alto')}</div>
@@ -165,6 +170,19 @@ ${error}${lectura}<button class="btn">${_('Ver mi solicitud', 'View my request')
     },
   };
 
+  const lineas = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const estado = `<details class="estado wrap"><summary>${_('Sitio en revisión: qué está definido y qué falta recibir', 'Site under review: what is settled and what is still needed')}</summary><div><div><h2>${_('Definido', 'Settled')}</h2>${lineas([
+    _('El nombre es Jet Farm. El mismo RUC tiene aviación y droguería, cada una con su sitio.', 'The name is Jet Farm. The same RUC covers aviation and pharmaceuticals, each with its own site.'),
+    _('El servicio médico es traslado aeromédico de cama a cama.', 'The medical service is bed-to-bed aeromedical transfer.'),
+    _('El sitio prepara cotizaciones. No reserva ni cobra.', 'The site prepares quote requests. It does not book or charge.'),
+    _('La disponibilidad de cada ruta se confirma en la cotización.', 'Availability for each route is confirmed in the quote.'),
+  ])}</div><div><h2>${_('Falta recibir', 'Still needed')}</h2>${lineas([
+    !dato('whatsapp') && _('WhatsApp que recibirá las solicitudes', 'WhatsApp number to receive requests'),
+    !dato('correo') && _('Correo que recibirá las solicitudes', 'Email address to receive requests'),
+    !(dato('domicilio') && dato('telefono')) && _('Domicilio fiscal y teléfono', 'Registered address and telephone'),
+    _('Logo y fotos propias', 'Logo and own photographs'),
+    _('Dominio definitivo', 'Final domain'),
+  ].filter(Boolean))}</div></div></details>`;
   const p = P[clave]();
   const enlaces = [['aeromedico', _('Traslado aeromédico', 'Aeromedical transfer')], ['charter', _('Vuelos chárter', 'Charter flights')], ['proceso', _('Cómo trabajamos', 'How we work')], ['legal', _('Normativa', 'Regulations')]]
     .map(([k, s]) => `<a href="${k === 'proceso' ? u('inicio', '#proceso') : u(k)}"${k === clave ? ' aria-current="page"' : ''}>${s}</a>`).join('');
@@ -174,7 +192,7 @@ ${error}${lectura}<button class="btn">${_('Ver mi solicitud', 'View my request')
     [_('Domicilio', 'Address'), dato('domicilio')],
     [_('Teléfono', 'Telephone'), dato('telefono') && `<a href="tel:${dato('telefono').replace(/[^+\d]/g, '')}">${dato('telefono')}</a>`],
     [_('Correo', 'Email'), dato('correo') && `<a href="mailto:${dato('correo')}">${dato('correo')}</a>`],
-  ].filter(([, v]) => v || !publicado).map(([k, v]) => `<p class="dato"><span>${k}:</span> ${v || falta}</p>`).join('');
+  ].filter(([, v]) => v).map(([k, v]) => `<p class="dato"><span>${k}:</span> ${v}</p>`).join('');
 
   return `<!doctype html>
 <html lang="${_('es', 'en')}" data-es="${rutas[clave][0]}" data-en="${rutas[clave][1]}">
@@ -184,11 +202,11 @@ ${error}${lectura}<button class="btn">${_('Ver mi solicitud', 'View my request')
 <link rel="icon" href="/assets/icono.svg" type="image/svg+xml"><link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/design-system/tokens.css"><link rel="stylesheet" href="/estilo.css"></head>
 <body class="p-${clave}"><a class="skip" href="#main">${_('Ir al contenido', 'Skip to content')}</a>
-<header class="cab"><div class="wrap"><a href="${u('inicio')}" class="brand">Jet Farm <span>${_('Aviación', 'Aviation')}</span></a><nav id="nav" aria-label="${_('Navegación principal', 'Main navigation')}">${enlaces}</nav><details id="language-menu" class="idioma"><summary aria-label="${_('Idioma: español', 'Language: English')}">${_('ES', 'EN')}</summary><div>${idioma}</div></details><a class="btn cta" href="${u('cotizar')}"${clave === 'cotizar' ? ' aria-current="page"' : ''}>${_('Cotizar', 'Get a quote')}</a><button class="menu" type="button" aria-expanded="false" aria-controls="nav">${_('Menú', 'Menu')}</button></div></header>
+<header class="cab"><div class="wrap"><a href="${u('inicio')}" class="brand">Jet Farm <span>${_('Aviación', 'Aviation')}</span></a><nav id="nav" aria-label="${_('Navegación principal', 'Main navigation')}">${enlaces}<a class="solo-movil" href="${u('cotizar')}">${_('Cotizar un vuelo', 'Request a quote')}</a></nav><details id="language-menu" class="idioma"><summary aria-label="${_('Idioma: español', 'Language: English')}">${_('ES', 'EN')}</summary><div>${idioma}</div></details><a class="btn cta" href="${u('cotizar')}"${clave === 'cotizar' ? ' aria-current="page"' : ''}>${_('Cotizar', 'Get a quote')}</a><button class="menu" type="button" aria-expanded="false" aria-controls="nav">${_('Menú', 'Menu')}</button></div></header>
 <main id="main">
 ${p.html}
 </main>
-<footer class="pie"><div class="wrap"><div><p class="brand">Jet Farm <span>${_('Aviación', 'Aviation')}</span></p><p>Jet Farm E.I.R.L.<br>RUC ${RUC} · ${_('Perú', 'Peru')}</p>${contacto}</div><div><h2>${_('Servicios', 'Services')}</h2><a href="${u('aeromedico')}">${_('Traslado aeromédico', 'Aeromedical transfer')}</a><a href="${u('charter')}">${_('Vuelos chárter', 'Charter flights')}</a><a href="${u('cotizar')}">${_('Cotizar un vuelo', 'Request a quote')}</a><a href="${u('inicio', '#preguntas')}">${_('Preguntas frecuentes', 'FAQ')}</a></div><div><h2>${_('Información legal', 'Legal information')}</h2><a href="${u('legal', '#privacidad')}">${_('Privacidad', 'Privacy')}</a><a href="${u('legal', '#terminos')}">${_('Términos de uso', 'Terms of use')}</a><a href="${u('legal', '#accesibilidad')}">${_('Accesibilidad', 'Accessibility')}</a><a href="${u('legal', '#creditos')}">${_('Créditos', 'Credits')}</a><button type="button" id="cookie-settings">${_('Configurar cookies', 'Cookie settings')}</button></div><a class="libro-enlace" href="${u('libro')}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c-3-2.5-7-3-12-3v19c5 0 9 .5 12 3 3-2.5 7-3 12-3V5c-5 0-9 .5-12 3Zm0 0v19"/></svg>${_('Libro de Reclamaciones', 'Complaints Book')}</a></div><p class="wrap copy">© 2026 Jet Farm E.I.R.L.</p></footer>
+<footer class="pie"><div class="wrap"><div><p class="brand">Jet Farm <span>${_('Aviación', 'Aviation')}</span></p><p>Jet Farm E.I.R.L.<br>RUC ${RUC} · ${_('Perú', 'Peru')}</p>${contacto}</div><div><h2>${_('Servicios', 'Services')}</h2><a href="${u('aeromedico')}">${_('Traslado aeromédico', 'Aeromedical transfer')}</a><a href="${u('charter')}">${_('Vuelos chárter', 'Charter flights')}</a><a href="${u('cotizar')}">${_('Cotizar un vuelo', 'Request a quote')}</a><a href="${u('inicio', '#preguntas')}">${_('Preguntas frecuentes', 'FAQ')}</a></div><div><h2>${_('Información legal', 'Legal information')}</h2><a href="${u('legal', '#privacidad')}">${_('Privacidad', 'Privacy')}</a><a href="${u('legal', '#terminos')}">${_('Términos de uso', 'Terms of use')}</a><a href="${u('legal', '#accesibilidad')}">${_('Accesibilidad', 'Accessibility')}</a><a href="${u('legal', '#creditos')}">${_('Créditos', 'Credits')}</a><button type="button" id="cookie-settings">${_('Configurar cookies', 'Cookie settings')}</button></div><a class="libro-enlace" href="${u('libro')}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c-3-2.5-7-3-12-3v19c5 0 9 .5 12 3 3-2.5 7-3 12-3V5c-5 0-9 .5-12 3Zm0 0v19"/></svg>${_('Libro de Reclamaciones', 'Complaints Book')}</a></div><p class="wrap copy">© 2026 Jet Farm E.I.R.L.</p>${publicado ? '' : estado}</footer>
 <aside id="cookie-banner" class="cookies" aria-label="Cookies" hidden><p>${_('Usamos solo cookies necesarias. Puedes aceptar o rechazar las opcionales y cambiar tu decisión cuando quieras.', 'We only use necessary cookies. You can accept or reject optional ones and change your mind at any time.')} <a href="${u('legal', '#cookies')}">${_('Política de cookies', 'Cookie policy')}</a></p><div><button id="cookie-reject" type="button">${_('Rechazar', 'Reject')}</button><button id="cookie-accept" type="button">${_('Aceptar', 'Accept')}</button></div></aside>
 ${conMapa ? `<script>window.AEROPUERTOS=${JSON.stringify(mapa.aeropuertos)}</script>\n` : ''}<script src="/app.js"></script><script src="/locale.js"></script></body></html>
 `;
@@ -198,23 +216,3 @@ for (const [clave, r] of Object.entries(rutas)) r.forEach((ruta, i) => {
   fs.writeFileSync(path.join(raiz, ruta === '/' ? 'index.html' : ruta.slice(1)), pagina(clave, i));
 });
 console.log('12 páginas generadas');
-
-const fila = d => `| ${d.nombre} | ${d.formato} | ${d.quien} | ${d.uso} | ${d.fuente} |`;
-const cab = '| Dato | Qué se necesita | A quién pedirlo | Para qué se usa | Grabación |\n|---|---|---|---|---|';
-const vacios = Object.values(datos).filter(d => !d.valor.trim());
-fs.writeFileSync(path.join(raiz, 'DATOS-PENDIENTES.md'), `# Datos pendientes de Jet Farm Aviación
-
-Lista generada desde \`fuente/config.cjs\`. «A quién pedirlo» es una propuesta. La columna «Grabación» indica número y minuto.
-
-## Se ven en el sitio como «Por completar»
-
-${vacios.length ? [cab, ...vacios.map(fila)].join('\n') : 'Ninguno.'}
-
-## Otros datos que faltan
-
-${[cab, ...otros.map(fila)].join('\n')}
-
-## Datos ficticios
-
-La solicitud de ejemplo (\`cotizar.html?ejemplo=1\`) usa siempre los mismos valores: Cusco a Lima, de hospital a hospital, solo ida, por la mañana y con un acompañante. Está rotulada como ejemplo.
-`);

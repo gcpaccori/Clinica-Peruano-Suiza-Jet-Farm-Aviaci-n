@@ -27,9 +27,7 @@ Para verlo: `python3 -m http.server` en la raíz y abrir `http://localhost:8000/
 
 ## Pendiente de la empresa
 
-La lista completa, con quién puede dar cada dato, está en [DATOS-PENDIENTES.md](DATOS-PENDIENTES.md). Los campos vacíos se ven en el sitio como «Por completar».
-
-Para llenar uno, escribe su `valor` en `fuente/config.cjs` y vuelve a generar. Al lanzar el sitio, cambia `publicado` a `true`: Google podrá mostrarlo y las marcas desaparecen. Los requisitos para habilitar el Libro de Reclamaciones están en [CUMPLIMIENTO-PE.md](CUMPLIMIENTO-PE.md).
+Escribe el WhatsApp, el correo, el teléfono y el domicilio en `fuente/config.cjs` y vuelve a generar. Lo definido y lo que falta se ve en un solo lugar: el pie de página, en «Sitio en revisión». Al lanzar, cambia `publicado` a `true`: ese apartado desaparece y Google podrá mostrar el sitio. Los requisitos para habilitar el Libro de Reclamaciones están en [CUMPLIMIENTO-PE.md](CUMPLIMIENTO-PE.md).
 
 ## Requerimientos de las reuniones
 

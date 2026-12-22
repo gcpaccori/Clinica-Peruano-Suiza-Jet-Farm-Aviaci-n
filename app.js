@@ -95,12 +95,13 @@ form.addEventListener("submit",e=>{
  if(amb){rows.splice(2,0,[t("Recojo","Collection"),text(f.recojo)]);rows.splice(4,0,[t("Entrega","Handover"),text(f.entrega)]);rows.push([t("Acompañantes","Companions"),f.acompanantes.value]);
  }else rows.push([t("Pasajeros","Passengers"),f.pasajeros.value],[t("Equipaje","Luggage"),text(f.equipaje)]);
  if(km)rows.push([t("Distancia en línea recta","Straight-line distance"),num(km)+" km"],[t("Vuelo estimado por tramo","Estimated flight per leg"),`${dur(mins(km,700))} (jet) · ${dur(mins(km,450))} (${t("turbohélice","turboprop")})`]);
+ for(const [id,ap,k] of [["#de",a,"origenOtro"],["#a",b,"destinoOtro"]]){$("b",$(id)).textContent=ap?ap.c:f[k].value.trim();$("span",$(id)).textContent=ap?ap.n:"";$(id).classList.toggle("largo",!ap)}
  const dl=$("dl",hoja);dl.replaceChildren(...rows.map(([k,v])=>{const d=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;d.append(dt,dd);return d}));
  const msg=[(ej.hidden?"":t("EJEMPLO · ","SAMPLE · "))+t("Solicitud de cotización · Jet Farm Aviación","Quote request · Jet Farm Aviation"),...rows.map(r=>r.join(": ")),t("No constituye una reserva.","This is not a booking.")].join("\n");
  hoja.dataset.texto=msg;
  const w=$("#enviar-wa"),m=$("#enviar-correo");
- if(w)w.href=`https://wa.me/${w.dataset.a}?text=${encodeURIComponent(msg)}`;
- if(m)m.href=`mailto:${m.dataset.a}?subject=${encodeURIComponent(msg.split("\n")[0])}&body=${encodeURIComponent(msg)}`;
+ w.href=`https://wa.me/${w.dataset.a}?text=${encodeURIComponent(msg)}`;
+ m.href=`mailto:${m.dataset.a}?subject=${encodeURIComponent(msg.split("\n")[0])}&body=${encodeURIComponent(msg)}`;
  $("#copiado").textContent="";hoja.hidden=false;hoja.focus({preventScroll:true});hoja.scrollIntoView({block:"start"});
 });
 if(hoja){
