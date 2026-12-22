@@ -1,6 +1,6 @@
-# JETFAR Aviation
+# Jet Farm Aviación
 
-Sitio institucional de JETFAR E.I.R.L. (traslado aeromédico de cama a cama y vuelos chárter), en español e inglés. Es un prototipo para revisión: no procesa pagos, pedidos ni reservas, no recibe datos personales y no se indexa en buscadores. No incluir datos personales ni documentos internos en este repositorio público.
+Sitio institucional de Jet Farm E.I.R.L. (traslado aeromédico de cama a cama y vuelos chárter), en español e inglés. Es un prototipo para revisión: no procesa pagos, pedidos ni reservas, no recibe datos personales y no se indexa en buscadores. No incluir datos personales ni documentos internos en este repositorio público.
 
 ## Páginas
 
@@ -36,7 +36,7 @@ También faltan las fotos propias y el logo, que prepara marketing.
 ## Requerimientos de las reuniones
 
 - El servicio se llama «traslado aeromédico, de cama a cama». No usar «ambulancia aérea» en ninguna parte (56, 13:03 a 13:34).
-- No explicar la modalidad de contratación de los aviones (56, 12:31). Solo se menciona en los términos de uso.
+- No explicar en ninguna página la modalidad de contratación de los aviones (56, 12:31).
 - El sitio cotiza; no reserva vuelos en línea (55, 19:21).
 - Colores claros y alegres (56, 14:09 a 14:38).
 

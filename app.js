@@ -21,7 +21,7 @@ addEventListener("hashchange",openHash);openHash();
 
 /* Planificador */
 const form=$("#plan");if(!form)return;
-const air=Object.fromEntries((window.JETFAR||[]).map(a=>[a.c,a]));
+const air=Object.fromEntries((window.AEROPUERTOS||[]).map(a=>[a.c,a]));
 const f=form.elements,full=form.dataset.modo==="completo";
 const rad=d=>d*Math.PI/180;
 const dist=(a,b)=>{const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -96,7 +96,7 @@ form.addEventListener("submit",e=>{
  }else rows.push([t("Pasajeros","Passengers"),f.pasajeros.value],[t("Equipaje","Luggage"),text(f.equipaje)]);
  if(km)rows.push([t("Distancia en línea recta","Straight-line distance"),num(km)+" km"],[t("Vuelo estimado por tramo","Estimated flight per leg"),`${dur(mins(km,700))} (jet) · ${dur(mins(km,450))} (${t("turbohélice","turboprop")})`]);
  const dl=$("dl",hoja);dl.replaceChildren(...rows.map(([k,v])=>{const d=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;d.append(dt,dd);return d}));
- const msg=[t("Solicitud de cotización · JETFAR Aviation","Quote request · JETFAR Aviation"),...rows.map(r=>r.join(": ")),t("No constituye una reserva.","This is not a booking.")].join("\n");
+ const msg=[t("Solicitud de cotización · Jet Farm Aviación","Quote request · Jet Farm Aviation"),...rows.map(r=>r.join(": ")),t("No constituye una reserva.","This is not a booking.")].join("\n");
  hoja.dataset.texto=msg;
  const w=$("#enviar-wa"),m=$("#enviar-correo");
  if(w)w.href=`https://wa.me/${w.dataset.a}?text=${encodeURIComponent(msg)}`;
