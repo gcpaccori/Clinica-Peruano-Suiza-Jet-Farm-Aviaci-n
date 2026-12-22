@@ -174,6 +174,10 @@ main>.cotizar{padding-block:0;background:linear-gradient(90deg,var(--color-backg
 .hoja dt{color:var(--color-text-muted)}.hoja dd{margin:0;font-weight:650;color:var(--color-brand)}
 .acciones{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0 16px}
 
+mark{background:var(--color-sun);color:var(--color-brand);font-size:.85em;font-weight:650;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.btn.pendiente{gap:10px;background:#fff;border:1.5px dashed #8a9caa;color:var(--color-text-muted);cursor:not-allowed}
+.papel .alerta{margin:0 0 22px}
+
 /* Libro de Reclamaciones */
 .libro .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 .papel h3{margin:26px 0 10px;font-size:1.05rem}
@@ -187,7 +191,7 @@ main>.cotizar{padding-block:0;background:linear-gradient(90deg,var(--color-backg
 .pie{background:var(--color-brand);color:#c9dcea;padding:60px 0 24px;font-size:.97rem}
 .pie>.wrap:first-child{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:36px;align-items:start}
 .pie .brand,.pie h2{color:#fff}.pie h2{font-size:1rem;font-stretch:100%;letter-spacing:0;margin-bottom:8px}
-.pie .brand{margin-bottom:12px}
+.pie .brand{margin-bottom:12px}.pie .dato{margin-top:8px}
 .pie a,.pie button{display:block;width:fit-content;color:inherit;text-decoration:none;padding:5px 0;background:none;border:0;cursor:pointer;text-align:left}
 .pie a:hover,.pie button:hover{color:#fff;text-decoration:underline}
 .pie .libro-enlace{display:flex;align-items:center;gap:12px;border:1.5px solid #599fcb;border-radius:var(--radius-control);padding:12px 16px;color:#fff;font-weight:650;line-height:1.2;max-width:190px}

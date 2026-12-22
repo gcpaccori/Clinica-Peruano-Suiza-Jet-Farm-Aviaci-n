@@ -61,8 +61,8 @@ function sync(){
  $$("[data-si]",form).forEach(el=>{const [k,v]=el.dataset.si.split("=");const on=f[k].value===v;el.hidden=!on;$$("input,select",el).forEach(i=>i.disabled=!on)});
  f.regreso.min=f.fecha.value||f.fecha.min;
 }
-const hoja=$("#hoja");
-form.addEventListener("input",()=>{sync();draw();if(!$("#plan-error").hidden)check();if(hoja)hoja.hidden=true});
+const hoja=$("#hoja"),ej=$("#es-ejemplo");
+form.addEventListener("input",()=>{sync();draw();if(!$("#plan-error").hidden)check();if(hoja)hoja.hidden=true;if(ej)ej.hidden=true});
 $("#invertir").addEventListener("click",()=>{[f.origen.value,f.destino.value]=[f.destino.value,f.origen.value];if(full)[f.origenOtro.value,f.destinoOtro.value]=[f.destinoOtro.value,f.origenOtro.value];form.dispatchEvent(new Event("input"))});
 
 /* En el mapa, el primer toque fija el origen y el segundo el destino */
@@ -90,13 +90,13 @@ form.addEventListener("submit",e=>{
  const rows=[[t("Servicio","Service"),amb?t("Traslado aeromédico, de cama a cama","Aeromedical transfer, bed to bed"):t("Vuelo chárter","Charter flight")],
   [t("Origen","Origin"),place(a,"origenOtro")],[t("Destino","Destination"),place(b,"destinoOtro")],
   [t("Trayecto","Trip"),ida?t("Solo ida","One way"):t("Ida y vuelta","Round trip")],
-  [t("Salida","Departure"),date(f.fecha.value)+(f.fecha.value?" · "+text(f.margen).toLowerCase():"")]];
+  [t("Salida","Departure"),date(f.fecha.value)+(f.fecha.value?" · "+text(f.margen).toLowerCase():"")],[t("Hora de salida","Departure time"),text(f.hora)]];
  if(!ida)rows.push([t("Regreso","Return"),date(f.regreso.value)]);
  if(amb){rows.splice(2,0,[t("Recojo","Collection"),text(f.recojo)]);rows.splice(4,0,[t("Entrega","Handover"),text(f.entrega)]);rows.push([t("Acompañantes","Companions"),f.acompanantes.value]);
  }else rows.push([t("Pasajeros","Passengers"),f.pasajeros.value],[t("Equipaje","Luggage"),text(f.equipaje)]);
  if(km)rows.push([t("Distancia en línea recta","Straight-line distance"),num(km)+" km"],[t("Vuelo estimado por tramo","Estimated flight per leg"),`${dur(mins(km,700))} (jet) · ${dur(mins(km,450))} (${t("turbohélice","turboprop")})`]);
  const dl=$("dl",hoja);dl.replaceChildren(...rows.map(([k,v])=>{const d=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;d.append(dt,dd);return d}));
- const msg=[t("Solicitud de cotización · Jet Farm Aviación","Quote request · Jet Farm Aviation"),...rows.map(r=>r.join(": ")),t("No constituye una reserva.","This is not a booking.")].join("\n");
+ const msg=[(ej.hidden?"":t("EJEMPLO · ","SAMPLE · "))+t("Solicitud de cotización · Jet Farm Aviación","Quote request · Jet Farm Aviation"),...rows.map(r=>r.join(": ")),t("No constituye una reserva.","This is not a booking.")].join("\n");
  hoja.dataset.texto=msg;
  const w=$("#enviar-wa"),m=$("#enviar-correo");
  if(w)w.href=`https://wa.me/${w.dataset.a}?text=${encodeURIComponent(msg)}`;
@@ -104,6 +104,8 @@ form.addEventListener("submit",e=>{
  $("#copiado").textContent="";hoja.hidden=false;hoja.focus({preventScroll:true});hoja.scrollIntoView({block:"start"});
 });
 if(hoja){
+ // Datos ficticios fijos para mostrar cómo queda una solicitud
+ if(q.has("ejemplo")){f.servicio.value="aeromedico";f.origen.value="CUZ";f.destino.value="LIM";f.hora.selectedIndex=1;sync();draw();ej.hidden=false;form.requestSubmit()}
  $("#copiar").addEventListener("click",async()=>{let ok=true;try{await navigator.clipboard.writeText(hoja.dataset.texto)}catch{ok=false}
   $("#copiado").textContent=ok?t("Copiado.","Copied."):t("El navegador no permitió copiar. Usa Imprimir.","Your browser blocked copying. Use Print.")});
  $("#imprimir").addEventListener("click",()=>print());

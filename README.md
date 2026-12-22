@@ -27,17 +27,17 @@ Para verlo: `python3 -m http.server` en la raíz y abrir `http://localhost:8000/
 
 ## Pendiente de la empresa
 
-`fuente/config.cjs` tiene vacíos el WhatsApp, el correo, el teléfono y el domicilio. Al llenarlos y volver a generar, aparecen los datos de contacto y los botones para enviar la solicitud. Los requisitos para habilitar el Libro de Reclamaciones están en [CUMPLIMIENTO-PE.md](CUMPLIMIENTO-PE.md).
+La lista completa, con quién puede dar cada dato, está en [DATOS-PENDIENTES.md](DATOS-PENDIENTES.md). Los campos vacíos se ven en el sitio como «Por completar».
 
-Para que el sitio aparezca en Google, cambia `publicado` a `true` en el mismo archivo.
-
-También faltan las fotos propias y el logo, que prepara marketing.
+Para llenar uno, escribe su `valor` en `fuente/config.cjs` y vuelve a generar. Al lanzar el sitio, cambia `publicado` a `true`: Google podrá mostrarlo y las marcas desaparecen. Los requisitos para habilitar el Libro de Reclamaciones están en [CUMPLIMIENTO-PE.md](CUMPLIMIENTO-PE.md).
 
 ## Requerimientos de las reuniones
 
 - El servicio se llama «traslado aeromédico, de cama a cama». No usar «ambulancia aérea» en ninguna parte (56, 13:03 a 13:34).
 - No explicar en ninguna página la modalidad de contratación de los aviones (56, 12:31).
-- El sitio cotiza; no reserva vuelos en línea (55, 19:21).
+- El sitio cotiza; no reserva vuelos en línea (55, 19:21). La solicitud pide fecha y hora de salida (55, 18:32).
+- El cliente puede ver un ejemplo antes de pedir (55, 20:23).
+- Habrá publicidad fuerte de la línea aérea (55, 20:27): cada página tiene título, descripción e imagen para compartir.
 - Colores claros y alegres (56, 14:09 a 14:38).
 
 ## Datos
