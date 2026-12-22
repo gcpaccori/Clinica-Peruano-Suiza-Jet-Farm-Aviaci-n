@@ -52,6 +52,7 @@ function check(){
  for(const [k,s] of [["origenOtro",o],["destinoOtro",d]])if(f[k]&&s==="OTRO"&&!f[k].value.trim()){err(t("Escribe el nombre de la ciudad.","Enter the city name."));f[k].focus();return false}
  const same=o===d&&(o!=="OTRO"||!full||f.origenOtro.value.trim().toLowerCase()===f.destinoOtro.value.trim().toLowerCase());
  if(same){err(t("El origen y el destino deben ser distintos.","Origin and destination must be different."));f.destino.focus();return false}
+ if(full)for(const i of [f.fecha,f.regreso])if(!i.disabled&&i.value&&i.value<f.fecha.min){err(t("La fecha no puede ser anterior a hoy.","The date cannot be in the past."));i.focus();return false}
  if(full&&f.tramo.value==="vuelta"&&f.fecha.value&&f.regreso.value&&f.regreso.value<f.fecha.value){err(t("El regreso no puede ser anterior a la salida.","The return cannot be before departure."));f.regreso.focus();return false}
  err("");return true;
 }
