@@ -41,3 +41,7 @@ Escribe el WhatsApp, el correo, el teléfono y el domicilio en `fuente/config.cj
 ## Datos
 
 El tiempo de vuelo es una estimación: distancia en línea recta a 700 km/h (jet ligero) o 450 km/h (turbohélice), más 20 minutos. El mapa viene de Natural Earth (dominio público) y DataMaps (MIT). Las coordenadas y altitudes de los aeropuertos vienen de OpenFlights. La tipografía es Archivo (OFL).
+
+## Planeta de la portada
+
+`planeta.js` dibuja el planeta con WebGL2, sin librerías. Si el navegador no lo permite, queda `assets/planeta-fijo.webp`. Con movimiento reducido se muestra quieto. Las fotos y sus licencias están en `fotos`, dentro de `fuente/generar.cjs`, y se publican en Créditos.
